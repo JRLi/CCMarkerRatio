@@ -35,7 +35,8 @@ res <- MarkerRatio(
   myoutf = "output.txt",
   perm = 1000,
   median.norm = TRUE,
-  min.num = 10
+  min.num = 10,
+  full.background = FALSE
 )
 
 names(res)
