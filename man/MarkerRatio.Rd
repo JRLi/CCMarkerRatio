@@ -11,6 +11,7 @@ MarkerRatio(
   perm = 1000,
   median.norm = TRUE,
   min.num = 10,
+  full.background = FALSE,
   verbose = TRUE
 )
 }
@@ -26,6 +27,8 @@ MarkerRatio(
 \item{median.norm}{Whether to perform median normalization across samples.}
 
 \item{min.num}{Minimum number of genes required for each marker set.}
+
+\item{full.background}{Logical. Whether to pad the marker matrix to the full gene list of the input expression matrix. If FALSE, the original marker-gene universe is used. If TRUE, all genes in the expression matrix are used as the background, with non-marker genes coded as 0 in the marker matrix.}
 
 \item{verbose}{Logical. Whether to print progress messages.}
 }

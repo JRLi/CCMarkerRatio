@@ -6,6 +6,7 @@
 #' @param perm Number of permutations.
 #' @param median.norm Whether to perform median normalization across samples.
 #' @param min.num Minimum number of genes required for each marker set.
+#' @param full.background Logical. Whether to pad the marker matrix to the full gene list of the input expression matrix. If FALSE, the original marker-gene universe is used. If TRUE, all genes in the expression matrix are used as the background, with non-marker genes coded as 0 in the marker matrix.
 #' @param verbose Logical. Whether to print progress messages.
 #'
 #' @return A list with two matrices: score and dif.score.
@@ -14,6 +15,7 @@
 #' @export
 MarkerRatio <- function(data, reg, myoutf = NULL, perm = 1000,
                         median.norm = TRUE, min.num = 10,
+                        full.background = FALSE,
                         verbose = TRUE) {
 
   ## Basic checks
@@ -25,8 +27,35 @@ MarkerRatio <- function(data, reg, myoutf = NULL, perm = 1000,
     stop("data must have column names as sample names.")
   }
 
+  if (is.null(colnames(reg))) {
+    stop("reg must have column names as marker set names.")
+  }
   data <- as.matrix(data)
   reg <- as.matrix(reg)
+
+  ## Optional full-transcriptome background
+  ## If full.background = FALSE, MarkerRatio keeps the original marker-gene universe.
+  ## If full.background = TRUE, reg is padded to all genes in data.
+  if (isTRUE(full.background)) {
+    all_genes <- rownames(data)
+
+    reg_full <- matrix(
+      0,
+      nrow = length(all_genes),
+      ncol = ncol(reg),
+      dimnames = list(all_genes, colnames(reg))
+    )
+
+    common_reg_genes <- intersect(rownames(reg), all_genes)
+
+    if (length(common_reg_genes) == 0) {
+      stop("No overlapping genes between data and reg.")
+    }
+
+    reg_full[common_reg_genes, ] <- reg[common_reg_genes, , drop = FALSE]
+
+    reg <- reg_full
+  }
 
   ## Match genes
   comxx <- intersect(rownames(data), rownames(reg))
